@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Plate – AI Calorie Tracker</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Plate">
+<meta name="theme-color" content="#16241C">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{
+  --bg:#EEF2EA; --card:#FFFFFF; --ink:#16241C; --mute:#6B7A70; --line:#DCE4D8;
+  --lime:#CDEB3B; --prot:#3B6EDB; --carb:#E3A21A; --fat:#8E5BD0; --bad:#C23B3B;
+}
+@media (prefers-color-scheme: dark){
+  :root{--bg:#0F1712; --card:#18231C; --ink:#EAF1E6; --mute:#8FA096; --line:#263429; --lime:#CDEB3B; --bad:#FF7A7A}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.4 ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;
+  padding-top:env(safe-area-inset-top,0px)}
+#app{max-width:520px;margin:0 auto;padding:16px 16px calc(96px + env(safe-area-inset-bottom,0px))}
+h1{font-size:28px;margin:8px 0 2px;letter-spacing:-.02em}
+h2{font-size:18px;margin:22px 0 10px}
+.sub{color:var(--mute);font-size:14px;margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px}
+.row{display:flex;align-items:center;gap:10px}
+.sp{flex:1}
+.datebar{display:flex;align-items:center;justify-content:space-between;margin:6px 0 12px}
+.datebar button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:20px}
+.datebar strong{font-size:17px}
+.ringwrap{display:flex;align-items:center;gap:18px}
+.ring{position:relative;width:132px;height:132px;flex:none}
+.ring svg{transform:rotate(-90deg)}
+.ring .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.mid b{font-size:30px;letter-spacing:-.03em;line-height:1}
+.mid span{font-size:12px;color:var(--mute)}
+.stats p{margin:0 0 6px;color:var(--mute);font-size:14px}
+.stats p b{color:var(--ink);font-size:18px}
+.macro{margin:12px 0 0}
+.macro .l{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-bottom:4px}
+.bar{height:8px;border-radius:8px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:8px}
+.meal{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
+.meal:first-child{border-top:0}
+.meal .n{flex:1;min-width:0}
+.meal .n b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meal .n small{color:var(--mute)}
+.meal .k{font-weight:700}
+.x{border:0;background:none;color:var(--mute);font-size:22px;width:36px;height:36px}
+label{display:block;font-size:13px;color:var(--mute);margin:12px 0 4px}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px}
+textarea{min-height:88px;resize:vertical}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--prot);outline-offset:1px}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:15px;font:inherit;font-weight:700;background:var(--ink);color:var(--lime);margin-top:14px}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn[disabled]{opacity:.55}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.photo{position:relative;border:1.5px dashed var(--line);border-radius:16px;padding:18px;text-align:center;color:var(--mute);margin-top:10px}
+.photo img{max-width:100%;max-height:220px;border-radius:12px;display:block;margin:0 auto}
+.photo input{position:absolute;inset:0;opacity:0;width:100%;height:100%;padding:0}
+.item{padding:12px 0;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.item .t{display:flex;justify-content:space-between;gap:8px;font-weight:600}
+.item small{color:var(--mute)}
+.item input{width:92px;padding:8px;text-align:right}
+.pill{display:inline-block;background:var(--lime);color:#16241C;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:700}
+.big{font-size:44px;font-weight:800;letter-spacing:-.03em;line-height:1}
+.empty{color:var(--mute);text-align:center;padding:20px 8px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;
+  padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--line)}
+nav .in{display:flex;gap:6px;width:100%;max-width:520px}
+nav button{flex:1;border:0;border-radius:14px;padding:12px 4px;font:inherit;font-size:14px;font-weight:600;background:transparent;color:var(--mute)}
+nav button.on{background:var(--ink);color:var(--lime)}
+#toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);
+  background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:88%;text-align:center}
+#toast.show{opacity:1}
+.err{color:var(--bad);font-size:14px;margin-top:10px}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:r .7s linear infinite;vertical-align:-2px;margin-right:8px}
+@keyframes r{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){.spin{animation-duration:2s}#toast{transition:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast" role="status"></div>
+<nav><div class="in">
+  <button data-t="today">Today</button>
+  <button data-t="add">Add meal</button>
+  <button data-t="goal">Goal</button>
+  <button data-t="settings">Settings</button>
+</div></nav>
+
+<script>
+"use strict";
+var $=function(s){return document.querySelector(s)};
+var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
+var KEY="plate.v1";
+var S={settings:{key:"",model:"claude-sonnet-5-5"},profile:{sex:"f",age:30,h:170,w:70,act:1.375,goal:"maintain"},goal:2000,days:{}};
+try{var saved=JSON.parse(localStorage.getItem(KEY)||"{}");
+  S=Object.assign(S,saved);
+  S.settings=Object.assign({key:"",model:"claude-sonnet-5-5"},saved.settings||{});
+  S.profile=Object.assign(S.profile,saved.profile||{});
+}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast("Couldn’t save. Storage may be full or blocked.")}}
+function dkey(d){var z=new Date(d.getTime()-d.getTimezoneOffset()*60000);return z.toISOString().slice(0,10)}
+var cur=new Date(); var tab="today"; var draft=null; var imgData=null; var imgPreview=""; var errMsg="";
+function toast(m){var t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toast.h);toast.h=setTimeout(function(){t.classList.remove("show")},2600)}
+function go(t){tab=t;render()}
+document.querySelectorAll("nav button").forEach(function(b){b.onclick=function(){go(b.dataset.t)}});
+
+function dayEntries(){return S.days[dkey(cur)]||[]}
+function totals(){var t={c:0,p:0,cb:0,f:0};dayEntries().forEach(function(e){t.c+=e.cal;t.p+=e.p||0;t.cb+=e.cb||0;t.f+=e.f||0});return t}
+function round(n){return Math.round(n)}
+
+function render(){
+  document.querySelectorAll("nav button").forEach(function(b){b.classList.toggle("on",b.dataset.t===tab)});
+  var v={today:viewToday,add:viewAdd,goal:viewGoal,settings:viewSettings}[tab]();
+  $("#app").innerHTML=v; bind(); window.scrollTo(0,0);
+}
+
+/* ---------- Today ---------- */
+function viewToday(){
+  var t=totals(), g=S.goal, left=g-t.c, pct=Math.min(1,t.c/g), C=2*Math.PI*54;
+  var isToday=dkey(cur)===dkey(new Date());
+  var label=isToday?"Today":cur.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});
+  var tg={p:g*0.25/4,cb:g*0.45/4,f:g*0.30/9};
+  function mac(n,val,target,col){var w=Math.min(100,val/target*100);
+    return '<div class="macro"><div class="l"><span>'+n+'</span><span>'+round(val)+' / '+round(target)+' g</span></div><div class="bar"><i style="width:'+w+'%;background:'+col+'"></i></div></div>'}
+  var list=dayEntries().map(function(e){
+    return '<div class="meal"><div class="n"><b>'+esc(e.name)+'</b><small>P '+round(e.p||0)+' · C '+round(e.cb||0)+' · F '+round(e.f||0)+' g</small></div><div class="k">'+round(e.cal)+'</div><button class="x" data-del="'+e.id+'" aria-label="Delete '+esc(e.name)+'">×</button></div>'}).join("");
+  return '<h1>Plate</h1><p class="sub">Calories in, at a glance.</p>'+
+  '<div class="datebar"><button data-d="-1" aria-label="Previous day">‹</button><strong>'+label+'</strong><button data-d="1" aria-label="Next day"'+(isToday?' disabled style="opacity:.35"':'')+'>›</button></div>'+
+  '<div class="card"><div class="ringwrap"><div class="ring"><svg width="132" height="132" viewBox="0 0 132 132"><circle cx="66" cy="66" r="54" fill="none" stroke="var(--line)" stroke-width="12"/>'+
+  '<circle cx="66" cy="66" r="54" fill="none" stroke="'+(left<0?"var(--bad)":"var(--ink)")+'" stroke-width="12" stroke-linecap="round" stroke-dasharray="'+C+'" stroke-dashoffset="'+(C*(1-pct))+'"/></svg>'+
+  '<div class="mid"><b>'+Math.abs(round(left))+'</b><span>'+(left<0?"kcal over":"kcal left")+'</span></div></div>'+
+  '<div class="stats"><p>Eaten<br><b>'+round(t.c)+' kcal</b></p><p>Goal<br><b>'+g+' kcal</b></p></div></div>'+
+  mac("Protein",t.p,tg.p,"var(--prot)")+mac("Carbs",t.cb,tg.cb,"var(--carb)")+mac("Fat",t.f,tg.f,"var(--fat)")+'</div>'+
+  '<h2>Meals</h2><div class="card">'+(list||'<div class="empty">Nothing logged yet.<br>Tap “Add meal” to snap or describe your food.</div>')+'</div>';
+}
+
+/* ---------- Add ---------- */
+function viewAdd(){
+  var res="";
+  if(draft){
+    var tot=draft.items.reduce(function(a,i){return a+(+i.calories||0)},0);
+    res='<h2>Estimate <span class="pill">'+round(tot)+' kcal</span></h2><div class="card">'+
+    draft.items.map(function(i,ix){return '<div class="item"><div class="t"><span>'+esc(i.name)+'</span><input type="number" inputmode="numeric" data-cal="'+ix+'" value="'+round(i.calories)+'" aria-label="Calories for '+esc(i.name)+'"></div>'+
+      '<small>'+esc(i.portion||"")+' · P '+round(i.protein_g||0)+' C '+round(i.carbs_g||0)+' F '+round(i.fat_g||0)+' g</small></div>'}).join("")+
+    (draft.notes?'<p class="sub" style="margin-top:10px">'+esc(draft.notes)+'</p>':"")+
+    '<button class="btn" id="addlog">Add to '+(dkey(cur)===dkey(new Date())?"today":"this day")+'</button></div>';
+  }
+  return '<h1>Add meal</h1><p class="sub">Describe it, snap it, or both. AI estimates the calories.</p>'+
+  '<div class="card"><label for="desc">What did you eat?</label><textarea id="desc" placeholder="e.g. 2 scrambled eggs, 1 slice sourdough with butter, black coffee"></textarea>'+
+  '<div class="photo">'+(imgPreview?'<img src="'+imgPreview+'" alt="Meal photo">':'Tap to take or choose a photo')+'<input type="file" id="file" accept="image/*" aria-label="Meal photo"></div>'+
+  (imgPreview?'<button class="btn alt" id="rmimg">Remove photo</button>':"")+
+  '<button class="btn" id="go">Estimate calories</button>'+(errMsg?'<div class="err">'+esc(errMsg)+'</div>':"")+
+  '<button class="btn alt" id="manual">Enter calories manually</button></div>'+res;
+}
+
+var SYS="You are a nutrition estimator inside a calorie tracker. Identify each distinct food or drink from the user's description and/or photo, estimate a realistic portion, and give calories and macros. "+
+"Be honest about uncertainty; if portions are unclear, assume a typical serving and say so in notes. Respond with ONLY valid JSON, no markdown, in this exact shape: "+
+'{"items":[{"name":"string","portion":"string","calories":number,"protein_g":number,"carbs_g":number,"fat_g":number}],"notes":"short string"}';
+
+async function analyze(){
+  if(!S.settings.key){toast("Add your API key in Settings first.");go("settings");return}
+  var text=$("#desc").value.trim();
+  if(!text&&!imgData){errMsg="Describe the meal or add a photo.";render();return}
+  var btn=$("#go");btn.disabled=true;btn.innerHTML='<span class="spin"></span>Estimating…';errMsg="";
+  var content=[];
+  if(imgData)content.push({type:"image",source:{type:"base64",media_type:"image/jpeg",data:imgData}});
+  content.push({type:"text",text:text||"Estimate the calories and macros of the meal in this photo."});
+  try{
+    var r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",
+      headers:{"content-type":"application/json","x-api-key":S.settings.key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
+      body:JSON.stringify({model:S.settings.model,max_tokens:1500,system:SYS,messages:[{role:"user",content:content}]})});
+    var j=await r.json();
+    if(!r.ok)throw new Error((j.error&&j.error.message)||("Request failed ("+r.status+")"));
+    var raw=(j.content||[]).map(function(b){return b.text||""}).join("");
+    var s=raw.indexOf("{"),e=raw.lastIndexOf("}");
+    var data=JSON.parse(raw.slice(s,e+1));
+    if(!data.items||!data.items.length)throw new Error("No food found. Try a more specific description.");
+    draft=data; errMsg="";
+  }catch(err){errMsg=(err.message||"Something went wrong")+(/key|auth/i.test(err.message||"")?" Check your API key in Settings.":"");draft=null}
+  var keep=text; render(); var d=$("#desc"); if(d)d.value=keep;
+}
+
+function readImg(f){return new Promise(function(res){var im=new Image();im.onload=function(){
+  var m=1280,s=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement("canvas");
+  c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+  res(c.toDataURL("image/jpeg",.82))};im.src=URL.createObjectURL(f)})}
+
+/* ---------- Goal ---------- */
+function calcGoal(p){
+  var bmr=10*p.w+6.25*p.h-5*p.age+(p.sex==="m"?5:-161), tdee=bmr*p.act;
+  var adj={lose:-500,maintain:0,gain:300}[p.goal]; return {bmr:bmr,tdee:tdee,target:Math.max(1200,round(tdee+adj))};
+}
+function viewGoal(){
+  var p=S.profile, c=calcGoal(p);
+  function opt(v,l,sel){return '<option value="'+v+'"'+(String(sel)===String(v)?" selected":"")+'>'+l+'</option>'}
+  return '<h1>Calorie goal</h1><p class="sub">Mifflin-St Jeor estimate. Your current goal is '+S.goal+' kcal.</p>'+
+  '<div class="card"><div class="grid2"><div><label for="sex">Sex</label><select id="sex">'+opt("f","Female",p.sex)+opt("m","Male",p.sex)+'</select></div>'+
+  '<div><label for="age">Age</label><input id="age" type="number" inputmode="numeric" value="'+p.age+'"></div>'+
+  '<div><label for="h">Height (cm)</label><input id="h" type="number" inputmode="decimal" value="'+p.h+'"></div>'+
+  '<div><label for="w">Weight (kg)</label><input id="w" type="number" inputmode="decimal" value="'+p.w+'"></div></div>'+
+  '<label for="act">Activity</label><select id="act">'+opt(1.2,"Mostly sitting",p.act)+opt(1.375,"Light (1–3 workouts/week)",p.act)+opt(1.55,"Moderate (3–5 workouts/week)",p.act)+opt(1.725,"Hard (6–7 workouts/week)",p.act)+'</select>'+
+  '<label for="goalt">Goal</label><select id="goalt">'+opt("lose","Lose weight (−500/day)",p.goal)+opt("maintain","Maintain",p.goal)+opt("gain","Gain (+300/day)",p.goal)+'</select></div>'+
+  '<div class="card"><div class="sub" style="margin:0">Daily target</div><div class="big">'+c.target+' <span style="font-size:18px;font-weight:600">kcal</span></div>'+
+  '<p class="sub" style="margin:8px 0 0">Resting burn '+round(c.bmr)+' kcal · total burn '+round(c.tdee)+' kcal</p>'+
+  '<button class="btn" id="usegoal">Use this goal</button></div>';
+}
+
+/* ---------- Settings ---------- */
+function viewSettings(){
+  return '<h1>Settings</h1><p class="sub">Everything stays on this phone.</p>'+
+  '<div class="card"><label for="key">Anthropic API key</label><input id="key" type="password" autocomplete="off" autocapitalize="off" placeholder="sk-ant-…" value="'+esc(S.settings.key)+'">'+
+  '<label for="model">Model</label><input id="model" value="'+esc(S.settings.model)+'" autocapitalize="off">'+
+  '<p class="sub" style="margin-top:10px">Get a key at console.anthropic.com. Your key is saved only in this browser and sent only to Anthropic. Use a key with a low spend limit.</p>'+
+  '<button class="btn" id="savekey">Save settings</button></div>'+
+  '<div class="card"><button class="btn alt" id="export" style="margin-top:0">Export data (JSON)</button>'+
+  '<button class="btn alt" id="wipe" style="color:var(--bad)">Erase all data</button></div>';
+}
+
+/* ---------- Events ---------- */
+function bind(){
+  document.querySelectorAll("[data-d]").forEach(function(b){b.onclick=function(){
+    var n=new Date(cur);n.setDate(n.getDate()+(+b.dataset.d));if(n<=new Date()){cur=n;render()}}});
+  document.querySelectorAll("[data-del]").forEach(function(b){b.onclick=function(){
+    var k=dkey(cur);S.days[k]=(S.days[k]||[]).filter(function(e){return String(e.id)!==b.dataset.del});save();render()}});
+  var f=$("#file"); if(f)f.onchange=async function(){if(f.files[0]){var d=await readImg(f.files[0]);imgPreview=d;imgData=d.split(",")[1];var t=$("#desc").value;render();$("#desc").value=t}};
+  var rm=$("#rmimg"); if(rm)rm.onclick=function(){imgPreview="";imgData=null;var t=$("#desc").value;render();$("#desc").value=t};
+  var g=$("#go"); if(g)g.onclick=analyze;
+  var m=$("#manual"); if(m)m.onclick=function(){
+    var name=prompt("Food name");if(!name)return;var c=parseFloat(prompt("Calories (kcal)"));if(!(c>=0))return;
+    addEntries([{name:name,calories:c}]);};
+  document.querySelectorAll("[data-cal]").forEach(function(i){i.oninput=function(){draft.items[+i.dataset.cal].calories=+i.value||0;
+    var tot=draft.items.reduce(function(a,x){return a+(+x.calories||0)},0);var p=document.querySelector(".pill");if(p)p.textContent=round(tot)+" kcal"}});
+  var al=$("#addlog"); if(al)al.onclick=function(){addEntries(draft.items)};
+  var ug=$("#usegoal"); if(ug)ug.onclick=function(){S.goal=calcGoal(S.profile).target;save();toast("Goal set to "+S.goal+" kcal");go("today")};
+  ["sex","age","h","w","act","goalt"].forEach(function(id){var el=document.getElementById(id);if(!el)return;
+    el.onchange=el.oninput=function(){var p=S.profile;
+      p.sex=$("#sex").value;p.age=+$("#age").value||0;p.h=+$("#h").value||0;p.w=+$("#w").value||0;p.act=+$("#act").value;p.goal=$("#goalt").value;
+      save();var c=calcGoal(p);var b=document.querySelector(".big");if(b)b.firstChild.textContent=c.target+" ";
+      var s=b&&b.nextElementSibling;if(s)s.textContent="Resting burn "+round(c.bmr)+" kcal · total burn "+round(c.tdee)+" kcal"}});
+  var sk=$("#savekey"); if(sk)sk.onclick=function(){S.settings.key=$("#key").value.trim();S.settings.model=$("#model").value.trim()||"claude-sonnet-5-5";save();toast("Saved")};
+  var ex=$("#export"); if(ex)ex.onclick=function(){var a=document.createElement("a");
+    a.href=URL.createObjectURL(new Blob([JSON.stringify({goal:S.goal,profile:S.profile,days:S.days},null,2)],{type:"application/json"}));a.download="plate-data.json";a.click()};
+  var w=$("#wipe"); if(w)w.onclick=function(){if(confirm("Erase all meals, goals and your API key from this phone?")){localStorage.removeItem(KEY);location.reload()}};
+}
+function addEntries(items){
+  var k=dkey(cur);S.days[k]=S.days[k]||[];
+  items.forEach(function(i){S.days[k].push({id:Date.now()+Math.random(),name:i.name,cal:+i.calories||0,p:+i.protein_g||0,cb:+i.carbs_g||0,f:+i.fat_g||0})});
+  save();draft=null;imgData=null;imgPreview="";errMsg="";toast("Added");go("today");
+}
+
+if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){})}
+render();
+</script>
+</body>
+</html>
